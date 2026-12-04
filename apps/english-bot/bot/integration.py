@@ -61,8 +61,8 @@ def _chat_id(request: web.Request) -> int:
 
 @web.middleware
 async def auth(request: web.Request, handler):
-    if request.path == "/api/health":
-        return await handler(request)
+    if request.path == "/api/health" or request.path.startswith(("/app", "/miniapp/")):
+        return await handler(request)  # Mini App проверяет подпись Telegram сама (webapp.py)
     token = request.headers.get("Authorization", "").removeprefix("Bearer ").strip() or request.query.get("token", "")
     if not config.API_TOKEN or not hmac.compare_digest(token, config.API_TOKEN):
         raise web.HTTPUnauthorized(text="bad token")
@@ -182,8 +182,12 @@ async def calendar_ics(request: web.Request) -> web.Response:
     return web.Response(text="\r\n".join(lines) + "\r\n", content_type="text/calendar")
 
 
-def build_app() -> web.Application:
+def build_app(bot=None) -> web.Application:
+    from . import webapp
+
     app = web.Application(middlewares=[auth])
+    app["bot"] = bot
+    webapp.setup(app)
     app.router.add_get("/api/health", health)
     app.router.add_get("/api/progress", progress)
     app.router.add_get("/api/today", today)
@@ -194,11 +198,13 @@ def build_app() -> web.Application:
     return app
 
 
-async def start_api() -> web.AppRunner | None:
-    if not config.API_TOKEN:
-        log.warning("API_TOKEN is empty — HTTP API for personal-os is disabled")
+async def start_api(bot=None) -> web.AppRunner | None:
+    if not config.API_TOKEN and not (config.WEBAPP_URL or config.WEBAPP_TUNNEL_METRICS_URL):
+        log.warning("API_TOKEN and WEBAPP_URL are empty — HTTP server (personal-os API, Mini App) is disabled")
         return None
-    runner = web.AppRunner(build_app())
+    if not config.API_TOKEN:
+        log.warning("API_TOKEN is empty — /api/* will refuse every request; only the Mini App works")
+    runner = web.AppRunner(build_app(bot))
     await runner.setup()
     await web.TCPSite(runner, config.API_HOST, config.API_PORT).start()
     log.info("API listening on %s:%s", config.API_HOST, config.API_PORT)

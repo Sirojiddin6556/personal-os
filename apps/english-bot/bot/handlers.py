@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 from telegram import InlineKeyboardButton as Btn
 from telegram import InlineKeyboardMarkup as Kb
-from telegram import Update
+from telegram import Update, WebAppInfo
 from telegram.ext import ContextTypes
 
 from . import config, content, db
@@ -94,7 +94,8 @@ async def _grant(context, chat_id: int, code: str) -> None:
 
 
 def _main_kb() -> Kb:
-    return Kb([
+    app_row = [[Btn("📱 Открыть приложение", web_app=WebAppInfo(config.WEBAPP_URL))]] if config.WEBAPP_URL else []
+    return Kb(app_row + [
         [Btn("📖 Урок дня", callback_data="lesson"), Btn("❓ Вопросы", callback_data="more|q")],
         [Btn("🔁 Карточки", callback_data="rv"), Btn("🗣 Разговорник", callback_data="phr")],
         [Btn("📊 Прогресс", callback_data="progress"), Btn("🗺 План", callback_data="plan")],

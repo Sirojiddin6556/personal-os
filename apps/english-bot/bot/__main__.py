@@ -7,7 +7,7 @@ from telegram.ext import (
     Application, CallbackQueryHandler, CommandHandler, Defaults, MessageHandler, filters,
 )
 
-from . import config, db, handlers as h, integration
+from . import config, db, handlers as h, integration, webapp
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -32,7 +32,12 @@ async def post_init(app: Application) -> None:
     jq.run_daily(h.job_review, config.REVIEW_TIME, days=MON_SAT, name="review")
     jq.run_daily(h.job_quiz2, config.QUIZ2_TIME, days=MON_SAT, name="quiz2")
     jq.run_daily(h.job_summary, config.SUMMARY_TIME, days=MON_SAT, name="summary")
-    app.bot_data["api_runner"] = await integration.start_api()
+    app.bot_data["api_runner"] = await integration.start_api(app.bot)
+    if config.WEBAPP_URL:  # свой домен — адрес постоянный
+        await webapp.set_menu_button(app.bot)
+        log.info("Mini App: %s", config.WEBAPP_URL)
+    elif config.WEBAPP_TUNNEL_METRICS_URL:  # quick tunnel — адрес узнаём у cloudflared
+        jq.run_repeating(webapp.refresh_public_url, interval=120, first=5, name="webapp_url")
     log.info("Bot ready. Course start %s, TZ %s", config.COURSE_START, config.TZ.key)
 
 

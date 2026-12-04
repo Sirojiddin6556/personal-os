@@ -110,6 +110,10 @@ services:
       COURSE_START: ${ENGLISH_COURSE_START:-2026-12-07}
       API_TOKEN: ${ENGLISH_BOT_API_TOKEN:?set ENGLISH_BOT_API_TOKEN in .env (openssl rand -hex 24)}
       API_PORT: "8085"
+      # Mini App at https://<your host>/english/app/ (nginx gateway). Own domain: set ENGLISH_WEBAPP_URL;
+      # quick tunnel: leave it empty, the bot reads the changing trycloudflare hostname itself.
+      WEBAPP_URL: ${ENGLISH_WEBAPP_URL:-}
+      WEBAPP_TUNNEL_METRICS_URL: ${ENGLISH_WEBAPP_TUNNEL_METRICS_URL-http://tunnel:2000/quicktunnel}
     volumes:
       - english_state:/app/state
     networks: [internal]

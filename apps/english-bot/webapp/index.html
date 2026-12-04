@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>English</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #f2f2f7);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --text: var(--tg-theme-text-color, #111111);
+  --hint: var(--tg-theme-hint-color, #8e8e93);
+  --link: var(--tg-theme-link-color, #2481cc);
+  --accent: var(--tg-theme-button-color, #2481cc);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --sep: color-mix(in srgb, var(--hint) 22%, transparent);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ok: #34c759; --bad: #ff3b30; --fire: #ff9500; --gold: #ffcc00;
+  --r: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+main { padding: 12px 12px 8px; max-width: 640px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 4px 4px 2px; }
+h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--hint); margin: 18px 6px 8px; }
+.sub { color: var(--hint); font-size: 13px; }
+.card { background: var(--card); border-radius: var(--r); padding: 14px; margin-bottom: 10px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+.btn { display: block; width: 100%; padding: 13px; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-weight: 600; text-align: center; }
+.btn.ghost { background: var(--soft); color: var(--accent); }
+.btn:disabled { opacity: .5; }
+.btns { display: flex; gap: 8px; }
+.btns .btn { flex: 1; }
+.bar { height: 8px; border-radius: 99px; background: var(--sep); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.muted { color: var(--hint); }
+.center { text-align: center; }
+.big { font-size: 30px; font-weight: 700; }
+.empty { text-align: center; padding: 30px 16px; color: var(--hint); }
+.empty .e { font-size: 46px; margin-bottom: 8px; }
+
+/* hero */
+.hero { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7b2ff7)); color: #fff; }
+.hero .sub { color: rgba(255,255,255,.8); }
+.hero .bar { background: rgba(255,255,255,.25); }
+.hero .bar > i { background: #fff; }
+.streak { text-align: center; min-width: 64px; }
+.streak b { display: block; font-size: 28px; line-height: 1; }
+
+/* tasks */
+.task { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--sep); width: 100%; text-align: left; }
+.task:last-child { border-bottom: 0; }
+.task .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); font-size: 18px; flex: none; }
+.task.done .ic { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.task .st { font-size: 13px; color: var(--hint); white-space: nowrap; }
+.task.done .st { color: var(--ok); font-weight: 600; }
+
+/* lesson */
+.tip { background: var(--soft); border-radius: 12px; padding: 12px; white-space: pre-wrap; }
+.word { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--sep); }
+.word:last-child { border-bottom: 0; }
+.word .w { font-size: 18px; font-weight: 700; }
+.word .ipa { color: var(--hint); font-size: 13px; margin-left: 4px; }
+.word .ex { font-style: italic; margin-top: 4px; font-size: 14px; }
+.say { width: 36px; height: 36px; border-radius: 50%; background: var(--soft); flex: none; font-size: 16px; }
+.say:active { transform: scale(.92); }
+.banner { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; }
+
+/* quiz */
+.dots { display: flex; gap: 5px; margin: 4px 0 14px; }
+.dots i { flex: 1; height: 5px; border-radius: 99px; background: var(--sep); }
+.dots i.ok { background: var(--ok); } .dots i.bad { background: var(--bad); } .dots i.cur { background: var(--accent); }
+.q { font-size: 19px; font-weight: 600; margin: 6px 2px 16px; }
+.opt { display: block; width: 100%; text-align: left; padding: 14px; margin-bottom: 8px; border-radius: 12px; background: var(--card); border: 2px solid transparent; font-size: 16px; }
+.opt.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.opt.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--card)); }
+input.text { width: 100%; padding: 14px; font: inherit; font-size: 16px; border-radius: 12px; border: 2px solid var(--sep); background: var(--card); color: var(--text); outline: none; margin-bottom: 10px; }
+input.text:focus { border-color: var(--accent); }
+.fb { border-radius: 12px; padding: 12px; margin: 10px 0; }
+.fb.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.fb.bad { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+
+/* flashcard */
+.stage { perspective: 1000px; margin: 8px 0 14px; }
+.flip { position: relative; height: 290px; transition: transform .45s; transform-style: preserve-3d; cursor: pointer; }
+.flip.on { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; background: var(--card);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.face.back { transform: rotateY(180deg); }
+.face .w { font-size: 32px; font-weight: 700; }
+.face .hint { position: absolute; bottom: 14px; font-size: 12px; color: var(--hint); }
+.box { display: flex; gap: 3px; justify-content: center; margin-top: 10px; }
+.box i { width: 14px; height: 4px; border-radius: 2px; background: var(--sep); }
+.box i.on { background: var(--accent); }
+.btn.no { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.btn.yes { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+
+/* phrases */
+.topics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.topic { background: var(--card); border-radius: 14px; padding: 16px 12px; font-weight: 600; text-align: left; }
+.phrase { padding: 12px 2px; border-bottom: 1px solid var(--sep); width: 100%; text-align: left; display: flex; gap: 10px; align-items: center; }
+.phrase:last-child { border-bottom: 0; }
+.phrase .en { font-weight: 600; margin-top: 3px; }
+.phrase .en.hidden { color: transparent; background: var(--sep); border-radius: 6px; user-select: none; }
+.seg { display: flex; background: var(--sep); border-radius: 10px; padding: 2px; margin-bottom: 10px; }
+.seg button { flex: 1; padding: 7px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--hint); }
+.seg button.on { background: var(--card); color: var(--text); }
+
+/* progress */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--card); border-radius: 14px; padding: 12px 10px; }
+.stat b { display: block; font-size: 20px; }
+.stat span { font-size: 12px; color: var(--hint); }
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 1fr); gap: 4px; justify-content: start; }
+.heat i { width: 18px; height: 18px; border-radius: 5px; background: var(--sep); }
+.heat i.done { background: var(--ok); } .heat i.partial { background: color-mix(in srgb, var(--ok) 45%, transparent); }
+.heat i.missed { background: color-mix(in srgb, var(--bad) 30%, transparent); } .heat i.today { outline: 2px solid var(--accent); }
+.heat i.future, .heat i.before { opacity: .45; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--hint); margin-top: 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.lvl { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--sep); }
+.lvl:last-child { border-bottom: 0; }
+.lvl .code { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: var(--sep); }
+.lvl.cur .code { background: var(--accent); color: var(--accent-text); }
+.lvl.past .code { background: color-mix(in srgb, var(--ok) 25%, transparent); }
+.ach { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ach div { background: var(--card); border-radius: 12px; padding: 10px; font-size: 13px; }
+.ach div.off { opacity: .4; filter: grayscale(1); }
+
+/* tabbar */
+nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); border-top: 1px solid var(--sep);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
+nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--hint); padding: 4px 0; }
+nav button span { font-size: 21px; line-height: 1.1; filter: grayscale(1); opacity: .7; }
+nav button.on { color: var(--accent); font-weight: 600; }
+nav button.on span { filter: none; opacity: 1; }
+nav .badge { position: absolute; margin-left: 22px; margin-top: -2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 10px; line-height: 16px; padding: 0 4px; }
+
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%) translateY(-80px); background: rgba(30,30,30,.92); color: #fff;
+  padding: 9px 16px; border-radius: 99px; font-weight: 600; font-size: 14px; transition: transform .3s; z-index: 20; white-space: nowrap; }
+.toast.on { transform: translateX(-50%) translateY(0); }
+.fade { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .5s ease; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+.skeleton { height: 120px; border-radius: var(--r); background: var(--card); opacity: .6; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main id="view"><div class="skeleton"></div><div class="skeleton"></div></main>
+<nav id="tabs"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+const API = "../miniapp/api/";
+const TABS = [
+  ["home", "🏠", "Сегодня"], ["lesson", "📖", "Урок"], ["cards", "🔁", "Карточки"],
+  ["phrases", "🗣", "Фразы"], ["progress", "📊", "Прогресс"],
+];
+const S = { tab: "home", state: null, overlay: null };
+const $view = document.getElementById("view");
+
+// ------------------------------------------------------------------ utils
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pl = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m > 1 && m < 5 ? b : m === 1 ? a : c; };
+const fmtDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+
+function haptic(kind) {
+  try {
+    const h = tg?.HapticFeedback; if (!h) return;
+    if (kind === "ok" || kind === "bad") h.notificationOccurred(kind === "ok" ? "success" : "error");
+    else h.impactOccurred(kind || "light");
+  } catch (e) {}
+}
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 1600);
+}
+
+let voice = null;
+function pickVoice() {
+  const vs = window.speechSynthesis?.getVoices() || [];
+  voice = vs.find((v) => /en[-_]GB/i.test(v.lang)) || vs.find((v) => /en[-_]US/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate = 0.9) {
+  if (!window.speechSynthesis) { toast("Озвучка недоступна на этом устройстве"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice?.lang || "en-GB"; if (voice) u.voice = voice; u.rate = rate;
+  speechSynthesis.speak(u); haptic("light");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-say]");
+  if (b) { e.stopPropagation(); say(b.dataset.say); }
+}, true);
+
+async function api(path, body) {
+  const r = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: { "X-Init-Data": tg?.initData || "", ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) throw new Error("auth");
+  if (!r.ok) { const e = new Error(await r.text()); e.status = r.status; throw e; }
+  return r.json();
+}
+
+// ------------------------------------------------------------------ shell
+function renderTabs() {
+  const due = S.state?.words?.due || 0;
+  document.getElementById("tabs").innerHTML = TABS.map(([id, ic, label]) =>
+    `<button data-tab="${id}" class="${S.tab === id ? "on" : ""}"><span>${ic}</span>${label}${id === "cards" && due ? `<b class="badge">${due}</b>` : ""}</button>`
+  ).join("");
+}
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  go(b.dataset.tab); haptic("light");
+});
+
+function setBack(fn) {
+  if (!tg?.BackButton) return;
+  tg.BackButton.offClick(setBack._fn || (() => {}));
+  setBack._fn = fn;
+  if (fn) { tg.BackButton.onClick(fn); tg.BackButton.show(); } else tg.BackButton.hide();
+}
+
+async function refreshState() { S.state = await api("state"); renderTabs(); return S.state; }
+
+async function go(tab) {
+  S.tab = tab; S.overlay = null; setBack(null); renderTabs(); window.scrollTo(0, 0);
+  try { await (SCREENS[tab])(); } catch (e) { fail(e); }
+}
+function show(html) { $view.innerHTML = `<div class="fade">${html}</div>`; }
+function fail(e) {
+  console.error(e);
+  if (e.message === "auth") return show(`<div class="empty"><div class="e">🔒</div>Откройте приложение из чата с ботом в Telegram.</div>`);
+  show(`<div class="empty"><div class="e">⚠️</div>Не удалось загрузить данные.<br><span class="sub">${esc(e.message).slice(0, 160)}</span><br><br><button class="btn ghost" onclick="go(S.tab)">Повторить</button></div>`);
+}
+
+// ------------------------------------------------------------------ home
+async function screenHome() {
+  const s = await refreshState(), t = s.today;
+  const hello = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening";
+  const span = s.next_rank ? s.next_rank.xp - s.rank_from : 1;
+  const pct = s.next_rank ? Math.round((s.xp - s.rank_from) / span * 100) : 100;
+  let html = `
+  <div class="card hero">
+    <div class="row">
+      <div class="grow">
+        <div class="sub">${hello}${s.name ? ", " + esc(s.name) : ""} 👋</div>
+        <div style="font-size:20px;font-weight:700;margin:2px 0 8px">${esc(s.rank)}</div>
+      </div>
+      <div class="streak"><b>🔥${s.streak}</b><span class="sub">${pl(s.streak, "день", "дня", "дней")}</span></div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="sub" style="margin-top:6px">⭐ ${s.xp} XP${s.next_rank ? ` · до «${esc(s.next_rank.title)}» ${s.next_rank.xp - s.xp}` : " · максимальный ранг"}</div>
+  </div>`;
+
+  if (t.before_start) {
+    const days = Math.round((new Date(s.start_date) - new Date(t.date)) / 864e5);
+    html += `
+    <div class="card center">
+      <div style="font-size:44px" class="pop">🚀</div>
+      <div class="big">${days} ${pl(days, "день", "дня", "дней")}</div>
+      <div class="muted">до старта курса — ${fmtDate(s.start_date)}, понедельник</div>
+      <p>Первый урок придёт в ${s.times.lesson}. А пока можно посмотреть его заранее и потренировать фразы.</p>
+      <div class="btns"><button class="btn" onclick="go('lesson')">👀 Первый урок</button><button class="btn ghost" onclick="go('phrases')">🗣 Фразы</button></div>
+    </div>`;
+  } else if (!t.study_day) {
+    html += `<div class="card center"><div style="font-size:40px">😌</div><b>Воскресенье — выходной</b>
+      <p class="muted">Можно повторить карточки или полистать разговорник.</p>
+      <div class="btns"><button class="btn ghost" onclick="go('cards')">🔁 Карточки${s.words.due ? ` (${s.words.due})` : ""}</button><button class="btn ghost" onclick="go('phrases')">🗣 Фразы</button></div></div>`;
+  } else {
+    const qDone = t.lesson && t.answered >= t.total;
+    html += `
+    <h2>Сегодня · неделя ${s.week.week} · ${esc(s.week.level)}</h2>
+    <div class="card" style="padding:4px 14px">
+      ${task("📖", "Урок дня", t.lesson ? "✓ открыт" : s.times.lesson, t.lesson, "go('lesson')")}
+      ${task("❓", "Вопросы дня", `${t.answered}/${t.total}`, qDone, "openQuiz()")}
+      ${task("🔁", "Карточки", s.words.due ? `${s.words.due} к повторению` : (t.reviewed ? `✓ ${t.reviewed}` : "всё повторено"), !s.words.due, "go('cards')")}
+      ${task("🎤", "Speaking недели", t.speaking ? "✓ сдано" : "в чате: /speaking", t.speaking, "speakingInfo()")}
+      ${t.saturday ? task("👹", "Босс-тест недели", "в чате: /boss", false, "tg?.close()") : ""}
+    </div>
+    ${t.completed ? `<div class="card center pop"><div style="font-size:40px">🎉</div><b>День закрыт!</b><div class="muted">${t.correct}/${t.total} верно · серия ${s.streak} 🔥</div></div>`
+      : `<button class="btn" onclick="${t.lesson ? "openQuiz()" : "go('lesson')"}">${t.lesson ? (t.answered ? "▶️ Продолжить вопросы" : "▶️ Начать вопросы") : "📖 Открыть урок дня"}</button>`}`;
+  }
+  html += `
+    <h2>Тема недели</h2>
+    <div class="card">
+      <div style="font-weight:700;font-size:17px">${esc(s.week.title)}</div>
+      <div class="sub" style="margin:4px 0 8px">Грамматика: ${esc(s.week.grammar)}<br>Лексика: ${esc(s.week.vocab)}</div>
+      <div style="font-size:14px">📚 ${esc(s.week.books)}</div>
+    </div>`;
+  show(html);
+}
+function task(ic, title, st, done, onclick) {
+  return `<button class="task ${done ? "done" : ""}" onclick="${onclick}"><span class="ic">${done ? "✅" : ic}</span><span class="grow">${title}</span><span class="st">${esc(st)}</span></button>`;
+}
+function speakingInfo() {
+  const w = S.state.week;
+  const msg = `🎤 ${w.speaking}\n\nСкажи вслух, запиши себя на диктофон, потом отправь текст боту командой /speaking — придёт образец и чек-лист.`;
+  if (tg?.showPopup) tg.showPopup({ title: "Speaking недели", message: msg.slice(0, 250), buttons: [{ type: "ok" }] });
+  else alert(msg);
+}
+
+// ------------------------------------------------------------------ lesson
+async function screenLesson() {
+  const l = await api("lesson");
+  const words = l.words.length ? l.words.map((w) => `
+    <div class="word">
+      <div class="grow">
+        <div><span class="w">${esc(w.word)}</span><span class="ipa">[${esc(w.ipa)}]</span></div>
+        <div>${esc(w.tr)}</div>
+        ${w.ex ? `<div class="ex">${esc(w.ex)} <button class="chip" data-say="${esc(w.ex)}" style="padding:1px 7px">🔊</button></div><div class="sub">${esc(w.ex_ru)}</div>` : ""}
+      </div>
+      <button class="say" data-say="${esc(w.word)}">🔊</button>
+    </div>`).join("") : `<div class="muted">Сегодня без новых слов — повторяем изученные в карточках.</div>`;
+  show(`
+    ${l.preview ? `<div class="banner">${l.before_start ? `👀 Превью первого урока. Курс начнётся ${fmtDate(S.state?.start_date || "2026-12-07")} — тогда слова попадут в карточки.` : "😌 Сегодня выходной — это последний урок."}</div>` : ""}
+    <div class="sub" style="margin:0 6px">${esc(l.weekday)} · день ${l.day_num}/${l.total_days} · неделя ${l.week.week} · ${esc(l.week.level)}</div>
+    <h1>${esc(l.topic)}</h1>
+    <div class="card" style="margin-top:10px"><div class="tip">${esc(l.tip)}</div></div>
+    <h2>Слова дня · нажми 🔊</h2>
+    <div class="card" style="padding:2px 14px">${words}</div>
+    ${!l.preview ? `<button class="btn" onclick="openQuiz()">▶️ Вопросы дня</button>` : ""}
+    <h2>Speaking недели</h2>
+    <div class="card"><div>${esc(l.week.speaking)}</div>
+      ${l.week.speaking_sample ? `<details style="margin-top:8px"><summary class="muted">Образец ответа</summary><p style="font-style:italic">${esc(l.week.speaking_sample)}</p><button class="btn ghost" data-say="${esc(l.week.speaking_sample)}">🔊 Послушать образец</button></details>` : ""}
+    </div>
+    <div class="card sub">📚 ${esc(l.week.books)}</div>`);
+}
+
+// ------------------------------------------------------------------ quiz
+async function openQuiz() {
+  S.overlay = "quiz"; setBack(() => go("home")); window.scrollTo(0, 0);
+  try {
+    const data = await api("quiz");
+    if (!data.available || !data.questions.length) {
+      return show(`<div class="empty"><div class="e">🗓</div>Сегодня вопросов нет.<br><br><button class="btn ghost" onclick="go('home')">Назад</button></div>`);
+    }
+    S.quiz = data.questions;
+    S.qi = S.quiz.findIndex((q) => !q.done);
+    if (S.qi < 0) return quizSummary();
+    renderQuestion();
+  } catch (e) { fail(e); }
+}
+function dots() {
+  return `<div class="dots">${S.quiz.map((q, i) => `<i class="${q.done ? (q.correct ? "ok" : "bad") : i === S.qi ? "cur" : ""}"></i>`).join("")}</div>`;
+}
+function renderQuestion() {
+  const q = S.quiz[S.qi];
+  const body = q.type === "mc"
+    ? q.options.map((o, j) => `<button class="opt" data-j="${j}" onclick="answerMc(${j})">${esc(o)}</button>`).join("")
+    : `<input class="text" id="ans" placeholder="Напиши по-английски" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+       <div class="btns"><button class="btn ghost" onclick="answerText(true)">🤷 Не знаю</button><button class="btn" onclick="answerText()">Проверить</button></div>`;
+  show(`${dots()}<div class="sub">Вопрос ${S.qi + 1} из ${S.quiz.length}</div><div class="q">${esc(q.q)}</div><div id="qbody">${body}</div><div id="fb"></div>`);
+  const inp = document.getElementById("ans");
+  if (inp) { inp.focus(); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") answerText(); }); }
+}
+async function answerMc(j) {
+  document.querySelectorAll(".opt").forEach((b) => (b.disabled = true));
+  const res = await submit({ choice: j });
+  if (!res) return;
+  const q = S.quiz[S.qi];
+  document.querySelectorAll(".opt").forEach((b) => {
+    const k = +b.dataset.j;
+    if (q.options[k] === res.right) b.classList.add("ok"); else if (k === j) b.classList.add("bad");
+  });
+  feedback(res);
+}
+async function answerText(skip) {
+  const inp = document.getElementById("ans");
+  const text = skip ? "" : inp.value.trim();
+  if (!skip && !text) { inp.focus(); return; }
+  document.querySelectorAll("#qbody button, #qbody input").forEach((b) => (b.disabled = true));
+  const res = await submit({ text });
+  if (res) feedback(res);
+}
+async function submit(payload) {
+  try {
+    const res = await api("quiz/answer", { i: S.quiz[S.qi].i, ...payload });
+    Object.assign(S.quiz[S.qi], { done: true, correct: res.correct, right: res.right });
+    haptic(res.correct ? "ok" : "bad");
+    S.lastRes = res;
+    return res;
+  } catch (e) {
+    if (e.status === 409) { toast("Уже отвечено"); openQuiz(); return null; }
+    fail(e); return null;
+  }
+}
+function feedback(res) {
+  const last = S.quiz.every((q) => q.done);
+  document.querySelector(".dots").outerHTML = dots();
+  document.getElementById("fb").innerHTML = `
+    <div class="fb ${res.correct ? "ok" : "bad"} fade">
+      <b>${res.correct ? `✅ Correct! +${res.gained} XP` : `❌ Правильно: ${esc(res.right)}`}</b>
+      ${res.explain ? `<div style="margin-top:4px">💡 ${esc(res.explain)}</div>` : ""}
+    </div>
+    <button class="btn" onclick="${last ? "quizSummary()" : "nextQuestion()"}">${last ? "Итоги" : "Дальше →"}</button>`;
+  if (/^[A-Za-z]/.test(res.right)) say(res.right);
+}
+function nextQuestion() { S.qi = S.quiz.findIndex((q) => !q.done); S.qi < 0 ? quizSummary() : renderQuestion(); window.scrollTo(0, 0); }
+async function quizSummary() {
+  const ok = S.quiz.filter((q) => q.correct).length, n = S.quiz.length;
+  const s = await refreshState();
+  if (s.today.completed) haptic("ok");
+  show(`
+    <div class="card center" style="padding:28px 16px">
+      <div style="font-size:56px" class="pop">${ok === n ? "🏆" : ok >= n / 2 ? "🎉" : "💪"}</div>
+      <div class="big">${ok}/${n}</div>
+      <div class="muted">${ok === n ? "Идеально — ни одной ошибки!" : ok >= n / 2 ? "Хороший результат!" : "Ошибки — это нормально, повтори слова урока."}</div>
+      ${s.today.completed ? `<p><b>День закрыт · серия ${s.streak} 🔥</b><br><span class="muted">⭐ ${s.xp} XP</span></p>` : ""}
+    </div>
+    ${S.quiz.map((q) => `<div class="card"><div class="sub">${q.correct ? "✅" : "❌"} ${esc(q.q)}</div>${q.right ? `<b>${esc(q.right)}</b>` : ""}</div>`).join("")}
+    <div class="btns"><button class="btn ghost" onclick="go('home')">Готово</button>${s.words.due ? `<button class="btn" onclick="go('cards')">🔁 Карточки (${s.words.due})</button>` : ""}</div>`);
+}
+
+// ------------------------------------------------------------------ cards
+async function screenCards() {
+  const d = await api("cards");
+  S.cards = d.cards; S.ci = 0; S.cardStats = { ok: 0, bad: 0 };
+  if (!S.cards.length) {
+    return show(`
+      <div class="empty"><div class="e">${d.stats.total ? "🎉" : "📭"}</div>
+      ${d.stats.total ? "Все слова повторены!<br>Новые карточки появятся завтра." : "Словарь пока пуст — слова появятся с первым уроком."}</div>
+      ${d.stats.total ? `<button class="btn ghost" onclick="showWords()">📚 Мой словарь (${d.stats.total})</button>` : ""}`);
+  }
+  renderCard();
+}
+function renderCard() {
+  const c = S.cards[S.ci];
+  if (!c) {
+    const { ok, bad } = S.cardStats;
+    refreshState().catch(() => {});
+    return show(`<div class="card center" style="padding:28px 16px"><div style="font-size:52px" class="pop">✨</div>
+      <div class="big">${ok + bad} ${pl(ok + bad, "карточка", "карточки", "карточек")}</div>
+      <div class="muted">знал ${ok} · повторим ${bad}</div></div>
+      <button class="btn ghost" onclick="showWords()">📚 Мой словарь</button>`);
+  }
+  c.reverse = c.reverse ?? (c.box >= 2 && Math.random() < 0.5);
+  const front = c.reverse
+    ? `<div class="w" style="font-size:26px">${esc(c.tr)}</div><div class="sub">вспомни английское слово</div>`
+    : `<div class="w">${esc(c.word)}</div><div class="sub">[${esc(c.ipa)}]</div><button class="say" style="margin-top:10px" data-say="${esc(c.word)}">🔊</button>`;
+  show(`
+    <div class="row"><div class="grow sub">Осталось: ${S.cards.length - S.ci}</div><div class="sub">✅ ${S.cardStats.ok} · ❌ ${S.cardStats.bad}</div></div>
+    <div class="bar" style="margin:8px 0 4px"><i style="width:${Math.round(S.ci / S.cards.length * 100)}%"></i></div>
+    <div class="stage"><div class="flip" id="flip" onclick="flipCard()">
+      <div class="face">${front}<div class="box">${[1,2,3,4,5,6].map((b) => `<i class="${b <= c.box ? "on" : ""}"></i>`).join("")}</div><div class="hint">нажми, чтобы перевернуть</div></div>
+      <div class="face back">
+        <div class="w">${esc(c.word)}</div><div class="sub">[${esc(c.ipa)}]</div>
+        <div style="font-size:19px;margin-top:6px">${esc(c.tr)}</div>
+        ${c.ex ? `<div style="margin-top:14px;font-style:italic">${esc(c.ex)}</div><div class="sub">${esc(c.ex_ru)}</div>` : ""}
+        <button class="say" style="margin-top:10px" data-say="${esc(c.word)}">🔊</button>
+      </div>
+    </div></div>
+    <div class="btns" id="rate" style="visibility:hidden"><button class="btn no" onclick="rateCard(false)">❌ Не знал</button><button class="btn yes" onclick="rateCard(true)">✅ Знал</button></div>`);
+}
+function flipCard() {
+  const f = document.getElementById("flip");
+  f.classList.toggle("on"); haptic("light");
+  if (f.classList.contains("on")) { document.getElementById("rate").style.visibility = "visible"; say(S.cards[S.ci].word); }
+}
+async function rateCard(knew) {
+  const c = S.cards[S.ci];
+  document.querySelectorAll("#rate button").forEach((b) => (b.disabled = true));
+  try {
+    const r = await api("cards/review", { id: c.id, knew });
+    toast(knew ? `✅ уровень ${r.box}/6 · +${r.gained} XP` : `🔄 вернётся завтра · +${r.gained} XP`);
+  } catch (e) { if (e.status !== 409) return fail(e); }
+  haptic(knew ? "ok" : "medium");
+  S.cardStats[knew ? "ok" : "bad"]++; S.ci++; renderCard();
+}
+async function showWords() {
+  S.overlay = "words"; setBack(() => go("cards"));
+  const ws = await api("words");
+  show(`<h1>Мой словарь</h1><div class="sub" style="margin:0 6px 10px">${ws.length} ${pl(ws.length, "слово", "слова", "слов")} · ★ — уровень запоминания</div>
+    <div class="card" style="padding:2px 14px">${ws.map((w) => `
+      <div class="word"><div class="grow"><span class="w" style="font-size:16px">${esc(w.word)}</span><span class="ipa">[${esc(w.ipa)}]</span><div class="sub">${esc(w.tr)}</div></div>
+      <span class="sub">${"★".repeat(w.box)}</span><button class="say" data-say="${esc(w.word)}">🔊</button></div>`).join("")}</div>`);
+}
+
+// ------------------------------------------------------------------ phrases
+async function screenPhrases() {
+  S.topics = S.topics || await api("phrases");
+  show(`<h1>Разговорник</h1><div class="sub" style="margin:0 6px 12px">Готовые фразы для живых ситуаций. Слушай и повторяй вслух.</div>
+    <div class="topics">${S.topics.map((t, i) => `<button class="topic" onclick="openTopic(${i})">${esc(t.title)}<div class="sub" style="font-weight:400">${t.phrases.length} фраз</div></button>`).join("")}</div>`);
+}
+function openTopic(i, mode) {
+  S.overlay = "topic"; setBack(() => go("phrases")); S.ti = i; S.pmode = mode || S.pmode || "read";
+  const t = S.topics[i], train = S.pmode === "train";
+  show(`<h1>${esc(t.title)}</h1>
+    <div class="seg"><button class="${!train ? "on" : ""}" onclick="openTopic(${i},'read')">📖 Читать</button><button class="${train ? "on" : ""}" onclick="openTopic(${i},'train')">🧠 Проверь себя</button></div>
+    ${train ? `<div class="sub" style="margin:0 6px 8px">Скажи фразу по-английски вслух, потом нажми, чтобы проверить.</div>` : ""}
+    <div class="card" style="padding:2px 14px">${t.phrases.map(([en, ru], k) => `
+      <button class="phrase" onclick="revealPhrase(this, ${k})"><div class="grow">${train
+        ? `<div>${esc(ru)}</div><div class="en hidden">${esc(en)}</div>`
+        : `<div class="en" style="margin:0">${esc(en)}</div><div class="sub">${esc(ru)}</div>`}</div>
+        <span class="say" data-say="${esc(en)}" style="display:grid;place-items:center">🔊</span></button>`).join("")}</div>
+    ${train ? `<button class="btn" id="pdone" onclick="phrasesDone()">✅ Прошёл тему</button>` : ""}`);
+}
+function revealPhrase(el, k) {
+  const en = el.querySelector(".en.hidden");
+  if (en) { en.classList.remove("hidden"); say(en.textContent); }
+  else say(S.topics[S.ti].phrases[k][0]);
+}
+async function phrasesDone() {
+  S.phrasesDone = S.phrasesDone || {};
+  const b = document.getElementById("pdone"); b.disabled = true;
+  if (S.phrasesDone[S.ti]) { toast("Тема уже засчитана сегодня"); return; }
+  const r = await api("phrases/done", {});
+  S.phrasesDone[S.ti] = true; haptic("ok"); toast(`🎉 +${r.gained} XP`);
+}
+
+// ------------------------------------------------------------------ progress
+async function screenProgress() {
+  const s = await refreshState();
+  const curWeek = Math.max(s.course.week, 1);
+  const heat = s.heatmap.length ? `<div class="heat">${s.heatmap.map((h) => `<i class="${h.state}" title="${h.date}"></i>`).join("")}</div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>закрыт</span><span><i style="background:color-mix(in srgb,var(--ok) 45%,transparent)"></i>начат</span><span><i style="background:color-mix(in srgb,var(--bad) 30%,transparent)"></i>пропуск</span></div>` : "";
+  show(`
+    <h1>Прогресс</h1>
+    <div class="card">
+      <div class="row"><div class="grow"><b>Курс: неделя ${s.course.week}/55</b><div class="sub">финиш ${new Date(s.course.end_date).toLocaleDateString("ru-RU")}</div></div><div class="big" style="font-size:24px">${s.course.percent}%</div></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${s.course.percent}%"></i></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>⭐ ${s.xp}</b><span>XP</span></div>
+      <div class="stat"><b>🔥 ${s.streak}</b><span>серия (рекорд ${s.best_streak})</span></div>
+      <div class="stat"><b>✅ ${s.days_completed}</b><span>дней закрыто</span></div>
+      <div class="stat"><b>📚 ${s.words.total}</b><span>слов в словаре</span></div>
+      <div class="stat"><b>🧠 ${s.words.learned}</b><span>выучено</span></div>
+      <div class="stat"><b>🔁 ${s.words.due}</b><span>к повторению</span></div>
+    </div>
+    ${heat ? `<h2>Последние недели · Пн–Сб</h2><div class="card">${heat}</div>` : ""}
+    <h2>Путь к свободному английскому</h2>
+    <div class="card" style="padding:4px 14px">${s.levels.map((l) => {
+      const cls = curWeek > l.weeks[1] ? "past" : curWeek >= l.weeks[0] ? "cur" : "";
+      return `<div class="lvl ${cls}"><div class="code">${l.code}</div><div class="grow"><b>${{A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper-Intermediate",C1:"Advanced"}[l.code] || ""}</b>
+        <div class="sub">недели ${l.weeks[0]}–${l.weeks[1]} · ${new Date(l.start).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})} – ${new Date(l.end).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})}</div></div>${cls === "past" ? "✅" : cls === "cur" ? "👉" : ""}</div>`;
+    }).join("")}</div>
+    <h2>Достижения · ${s.achievements.filter((a) => a.earned).length}/${s.achievements.length}</h2>
+    <div class="ach">${s.achievements.map((a) => `<div class="${a.earned ? "" : "off"}">${esc(a.title)}</div>`).join("")}</div>`);
+}
+
+const SCREENS = { home: screenHome, lesson: screenLesson, cards: screenCards, phrases: screenPhrases, progress: screenProgress };
+
+// ------------------------------------------------------------------ boot
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+}
+const start = (tg?.initDataUnsafe?.start_param || location.hash.slice(1) || "home");
+if (start === "quiz") { S.tab = "home"; renderTabs(); openQuiz(); } else go(SCREENS[start] ? start : "home");
+</script>
+</body>
+</html>
