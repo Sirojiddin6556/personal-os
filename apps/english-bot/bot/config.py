@@ -11,17 +11,17 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def _time(name: str, default: str) -> time:
-    h, m = os.getenv(name, default).split(":")
+    h, m = (os.getenv(name) or default).split(":")
     return time(int(h), int(m))
 
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 # Если указан — бот отвечает только этому chat_id (личный бот).
-OWNER_CHAT_ID = int(os.getenv("OWNER_CHAT_ID", "0")) or None
+OWNER_CHAT_ID = int(os.getenv("OWNER_CHAT_ID") or 0) or None  # пустая строка = не задан
 
-TZ = ZoneInfo(os.getenv("TZ_NAME", "Asia/Tashkent"))
+TZ = ZoneInfo(os.getenv("TZ_NAME") or "Asia/Tashkent")
 
-_start = date.fromisoformat(os.getenv("COURSE_START", "2026-12-07"))
+_start = date.fromisoformat(os.getenv("COURSE_START") or "2026-12-07")
 COURSE_START = _start - timedelta(days=_start.weekday())  # всегда понедельник
 TOTAL_WEEKS = 55
 
@@ -36,12 +36,12 @@ REVIEW_TIME = _time("REVIEW_TIME", "13:00")    # повторение слов (
 QUIZ2_TIME = _time("QUIZ2_TIME", "15:00")      # вопросы 3–5
 SUMMARY_TIME = _time("SUMMARY_TIME", "17:30")  # итоги дня, speaking-задание
 
-WORDS_PER_DAY = int(os.getenv("WORDS_PER_DAY", "5"))
-QUESTIONS_PER_DAY = int(os.getenv("QUESTIONS_PER_DAY", "5"))
+WORDS_PER_DAY = int(os.getenv("WORDS_PER_DAY") or 5)
+QUESTIONS_PER_DAY = int(os.getenv("QUESTIONS_PER_DAY") or 5)
 
 # HTTP API для personal-os
 API_HOST = os.getenv("API_HOST", "0.0.0.0")
-API_PORT = int(os.getenv("API_PORT", "8085"))
+API_PORT = int(os.getenv("API_PORT") or 8085)
 API_TOKEN = os.getenv("API_TOKEN", "")
 # Исходящий вебхук в personal-os (события: lesson_sent, quiz_answered, day_completed ...)
 PERSONAL_OS_WEBHOOK_URL = os.getenv("PERSONAL_OS_WEBHOOK_URL", "")
