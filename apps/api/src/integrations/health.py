@@ -25,7 +25,9 @@ NAMES = {
     "google_calendar": "Google Календарь",
     "github": "GitHub",
     "telegram_user": "Аккаунт Telegram (уведомления банка)",
+    "english_bot": "Бот английского",
 }
+ENGLISH_STALE = timedelta(hours=3)  # syncs every 10 minutes
 BANKS = {"humo": "HUMO", "uzcard": "Uzcard"}
 
 
@@ -66,6 +68,9 @@ def describe(states: List[IntegrationState], last_notice_at: Optional[datetime],
         elif st.provider == "github":
             if st.last_synced_at is not None and now - st.last_synced_at > GITHUB_STALE:
                 out.append(f"• {name}: задачи не обновлялись {_ago(now - st.last_synced_at)}")
+        elif st.provider == "english_bot":
+            if st.last_synced_at is not None and now - st.last_synced_at > ENGLISH_STALE:
+                out.append(f"• {name}: прогресс не обновлялся {_ago(now - st.last_synced_at)}")
     listening = any(
         st.provider == "telegram_user" and st.status == "connected" and (st.config or {}).get("sources")
         for st in states

@@ -1,0 +1,14 @@
+[Unit]
+Description=English learning Telegram bot
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/english-bot
+ExecStart=/opt/english-bot/.venv/bin/python -m bot
+Restart=always
+RestartSec=5
+User=englishbot
+
+[Install]
+WantedBy=multi-user.target

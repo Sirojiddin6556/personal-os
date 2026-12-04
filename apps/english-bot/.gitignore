@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+# корневой .gitignore исключает data/, но здесь это учебные материалы
+!/data/
+/data/*.db

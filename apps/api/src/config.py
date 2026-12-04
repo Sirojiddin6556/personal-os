@@ -129,6 +129,9 @@ class Settings(BaseSettings):
     # Google Calendar pull for connected workspaces (seconds, 0 = off)
     calendar_sync_interval_seconds: float = 900.0
 
+    # English tutor bot (apps/english-bot) progress -> "English" habit (seconds, 0 = off)
+    english_sync_interval_seconds: float = 600.0
+
     # Interactive API docs (/docs, /redoc, /openapi.json); off on public self-hosted installs
     api_docs_enabled: bool = True
 

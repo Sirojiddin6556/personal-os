@@ -11,6 +11,7 @@ import { apiRequest, API_BASE_URL } from '@/lib/api-client';
 import { formatDateShort } from '@/lib/utils';
 import Link from 'next/link';
 import { BankAccountReaderCard } from '@/components/domain/integrations/BankAccountReaderCard';
+import { EnglishBotCard } from '@/components/domain/integrations/EnglishBotCard';
 
 export default function IntegrationsSettingsPage() {
   // GitHub Integration Hooks
@@ -663,6 +664,9 @@ export default function IntegrationsSettingsPage() {
 
         {/* Card 4: read bank notices from the user's own Telegram account */}
         <BankAccountReaderCard />
+
+        {/* Card 5: Telegram English tutor (apps/english-bot) */}
+        <EnglishBotCard />
       </div>
     </div>
   );

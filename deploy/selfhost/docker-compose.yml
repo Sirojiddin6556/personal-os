@@ -97,6 +97,24 @@ services:
         condition: service_healthy
     networks: [internal]
 
+  # Telegram English tutor (apps/english-bot). Opt-in: docker compose --profile english up -d
+  # The API pulls its progress from http://english_bot:8085 (Settings -> Integrations -> English).
+  english_bot:
+    build:
+      context: ../../apps/english-bot
+    restart: unless-stopped
+    environment:
+      TELEGRAM_TOKEN: ${ENGLISH_BOT_TOKEN:?set ENGLISH_BOT_TOKEN in .env}
+      OWNER_CHAT_ID: ${ENGLISH_BOT_OWNER_CHAT_ID:-}
+      TZ_NAME: ${DEFAULT_TIMEZONE:-Asia/Tashkent}
+      COURSE_START: ${ENGLISH_COURSE_START:-2026-12-07}
+      API_TOKEN: ${ENGLISH_BOT_API_TOKEN:?set ENGLISH_BOT_API_TOKEN in .env (openssl rand -hex 24)}
+      API_PORT: "8085"
+    volumes:
+      - english_state:/app/state
+    networks: [internal]
+    profiles: [english]
+
   # Free, no account/domain: https://<random>.trycloudflare.com (changes on restart;
   # the API re-points the bot and posts the new link to the linked chat).
   tunnel:
@@ -123,6 +141,7 @@ volumes:
   redisdata:
   uploads:
   models:
+  english_state:
 
 networks:
   # Project-scoped (<project>_internal): a second copy of the stack (e.g. a

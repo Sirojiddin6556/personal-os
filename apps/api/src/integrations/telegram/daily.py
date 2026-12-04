@@ -89,6 +89,7 @@ class DayData:
     p2p_unsorted: int = 0
     p2p_unsorted_minor: int = 0
     problems: List[str] = field(default_factory=list)
+    english: Optional[str] = None  # one line from the English tutor bot, if connected
 
 
 def _day_bounds(d: date, tz: ZoneInfo) -> Tuple[datetime, datetime]:
@@ -214,6 +215,8 @@ def morning_text(d: date, data: DayData, tz: ZoneInfo) -> str:
         out.append("✅ Задач со сроком на сегодня нет")
     if data.inbox_pending:
         out.append(f"📥 Во «Входящих» не разобрано: {data.inbox_pending}")
+    if data.english:
+        out.append(data.english)
     out.append("")
     out += _spending_block("💳 Вчера потрачено", data)
     out += limit_lines(data)
@@ -403,6 +406,16 @@ async def send_digest(s: AsyncSession, integ: Integration, kind: str, now_local:
             data.problems = await health.problems(s, ws, datetime.now(timezone.utc))
         except Exception as ex:  # the digest must go out even if the health check breaks
             logger.warning("Integration health check failed: %s", ex)
+        try:
+            from src.integrations.english.service import PROVIDER as ENGLISH, digest_line
+
+            eng = (await s.execute(
+                select(Integration).where(Integration.workspace_id == ws, Integration.provider == ENGLISH,
+                                          Integration.status == "connected")
+            )).scalars().first()
+            data.english = digest_line((eng.config or {}).get("snapshot"), today) if eng else None
+        except Exception as ex:  # optional line, never blocks the digest
+            logger.warning("English digest line failed: %s", ex)
         text, rows = morning_text(today, data, tz), [app_button()]
     else:
         data = await collect(s, ws, today, tz, spending_day=today)

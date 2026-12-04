@@ -30,6 +30,7 @@ from src.domains.tasks.router import (
     router as tasks_router,
 )
 from src.integrations.github.router import router as github_router
+from src.integrations.english.router import router as english_router
 from src.integrations.google_calendar.router import router as google_router
 from src.integrations.telegram.router import (
     integrations_telegram_router,
@@ -98,6 +99,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     except Exception as ex:
         logger.warning("Failed to start GitHub issues sync: %s", ex)
 
+    # 4f. English tutor bot progress -> "English" habit
+    try:
+        from src.integrations.english.scheduler import english_sync_scheduler
+        await english_sync_scheduler.start()
+    except Exception as ex:
+        logger.warning("Failed to start English bot sync: %s", ex)
+
     # 4c. Morning/evening digests and calendar event reminders in Telegram
     try:
         from src.integrations.telegram.daily import daily_loop
@@ -138,6 +146,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await calendar_sync_scheduler.stop()
         from src.integrations.github.scheduler import github_issues_scheduler
         await github_issues_scheduler.stop()
+        from src.integrations.english.scheduler import english_sync_scheduler
+        await english_sync_scheduler.stop()
         from src.integrations.telegram.daily import daily_loop
         await daily_loop.stop()
         from src.integrations.telegram.public_url import public_url_watcher
@@ -260,6 +270,7 @@ def create_app() -> FastAPI:
     app.include_router(dashboard_router, prefix=v1_prefix)
     app.include_router(google_router, prefix=v1_prefix)
     app.include_router(github_router, prefix=v1_prefix)
+    app.include_router(english_router, prefix=v1_prefix)
     app.include_router(integrations_telegram_router, prefix=v1_prefix)
     app.include_router(telegram_account_router, prefix=v1_prefix)
     app.include_router(telegram_router, prefix=v1_prefix)
